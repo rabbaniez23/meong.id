@@ -25,13 +25,24 @@ const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 const path = require('path');
 const fs = require('fs');
 
-// Tentukan lokasi folder secara absolut
-const uploadDir = path.join(__dirname, 'uploads', 'images');
+// --- PERBAIKAN VERCEL ---
+// Cek apakah sedang di Vercel (Production) atau di Laptop (Local)
+const isProduction = process.env.NODE_ENV === 'production';
 
-// Cek apakah folder sudah ada, jika belum, buat foldernya
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-  console.log('✅ Folder uploads/images berhasil dibuat otomatis!');
+// Di Vercel, kita hanya boleh tulis ke folder '/tmp'. 
+// Di Laptop, tetap ke folder 'uploads/images'
+const uploadDir = isProduction 
+  ? '/tmp' 
+  : path.join(__dirname, 'uploads', 'images');
+
+// Gunakan try-catch agar jika gagal buat folder, aplikasi TIDAK CRASH/MATI
+try {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+    console.log(`✅ Folder ${uploadDir} berhasil dibuat!`);
+  }
+} catch (error) {
+  console.log("⚠️ Peringatan: Gagal buat folder (Wajar di Vercel Read-Only):", error.message);
 }
 
 
@@ -65,7 +76,7 @@ fastify.register(require('@fastify/multipart'), {
 
 //tambahan untuk akses file statis (gambar upload)
 fastify.register(require('@fastify/static'), {
-    root: path.join(__dirname, 'uploads/images'), // Folder tempat file disimpan
+    root: uploadDir, // Gunakan variabel 'uploadDir' yang sudah aman tadi
     prefix: '/uploads/images', 
     decorateReply: false
 });
@@ -250,7 +261,7 @@ fastify.post('/adoptions', { onRequest: [fastify.authenticate] }, async (req, re
       const originalFilename = part.filename;
       const ext = path.extname(originalFilename);
       const newFilename = `${Date.now()}-${req.user.id}${ext}`;
-      const filePath = path.join(__dirname, 'uploads', 'images', newFilename);
+      const filePath = path.join(uploadDir, newFilename); // Gunakan variable uploadDir
       
       // Simpan file ke disk
       await fs.promises.writeFile(filePath, await part.toBuffer());
@@ -374,7 +385,7 @@ fastify.post('/lost-cats', { onRequest: [fastify.authenticate] }, async (req, re
             const originalFilename = part.filename;
             const ext = path.extname(originalFilename);
             const newFilename = `${Date.now()}-${req.user.id}${ext}`;
-            const filePath = path.join(__dirname, 'uploads', 'images', newFilename);
+            const filePath = path.join(uploadDir, newFilename); // Gunakan variable uploadDir
             
             // Simpan file ke disk
             await fs.promises.writeFile(filePath, await part.toBuffer());
