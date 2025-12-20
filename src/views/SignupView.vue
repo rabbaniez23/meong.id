@@ -90,7 +90,7 @@ const password = ref('')
 const confirmPassword = ref('')
 
 // AMBIL URL DARI ENVIRONMENT VARIABLE (YANG KITA SETTING DI VERCEL TADI)
-const API_URL = import.meta.env.VITE_API_BASE_URL;
+const API_URL = import.meta.env.VITE_API_BASE_URL || 'https://meong-id.vercel.app';
 
 const handleSignup = async () => {
   if (password.value !== confirmPassword.value) {
