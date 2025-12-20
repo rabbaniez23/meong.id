@@ -17,7 +17,7 @@ model User {
   password  String
   name      String
   role      Role     @default(USER)
- avatar    String?  @db.LongText  
+  avatar    String?  @db.Text
   phone     String?
   createdAt DateTime @default(now())
 
@@ -40,7 +40,7 @@ model Post {
   id        Int       @id @default(autoincrement())
   title     String
   content   String    @db.Text
-  image     String?   @db.LongText
+  image     String?   @db.Text
   category  String    // Kesehatan, Makanan, dll
   createdAt DateTime  @default(now())
   
