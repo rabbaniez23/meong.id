@@ -138,7 +138,7 @@ import TextArea from '@/components/ui/TextArea.vue'
 import { store } from '@/store.js' // Impor store untuk akses token dan status login
 
 // --- BASE URL BACKEND ---
-const API_BASE_URL = 'http://localhost:3000'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
 
 // 🔥 State untuk Search dan Filter
 const filters = ref({

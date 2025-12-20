@@ -1,0 +1,11 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    }
+  ],
+  "buildCommand": "cd backend && npm install && npx prisma generate && cd .. && npm run build",
+  "installCommand": "npm install && cd backend && npm install",
+  "framework": "vite"
+}

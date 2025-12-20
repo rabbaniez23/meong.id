@@ -828,14 +828,22 @@ fastify.get('/products/:id', async (req, reply) => {
 });
 
 // --- JALANKAN SERVER ---
-const start = async () => {
-  try {
-    await fastify.listen({ port: 3000 });
-    console.log('Server Meong.id berjalan di http://localhost:3000');
-  } catch (err) {
-    fastify.log.error(err);
-    process.exit(1);
-  }
+// Export handler untuk Vercel Serverless
+module.exports = async (req, res) => {
+  await fastify.ready();
+  fastify.server.emit('request', req, res);
 };
 
-start();
+// Cek apakah file dijalankan langsung (node backend/index.js) atau diimport
+if (require.main === module) {
+  const start = async () => {
+    try {
+      await fastify.listen({ port: 3000, host: '0.0.0.0' });
+      console.log('Server running at http://localhost:3000');
+    } catch (err) {
+      fastify.log.error(err);
+      process.exit(1);
+    }
+  };
+  start();
+}
