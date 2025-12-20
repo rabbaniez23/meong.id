@@ -81,13 +81,16 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { store } from '../store.js'
+// import { store } from '../store.js' // (Bisa di-uncomment kalau dipakai)
 
 const router = useRouter()
 const name = ref('')
 const email = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+
+// AMBIL URL DARI ENVIRONMENT VARIABLE (YANG KITA SETTING DI VERCEL TADI)
+const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 const handleSignup = async () => {
   if (password.value !== confirmPassword.value) {
@@ -96,8 +99,11 @@ const handleSignup = async () => {
   }
 
   try {
-    // Kirim ke Backend Fastify
-    const response = await fetch('http://localhost:3000/register', {
+    console.log("Mencoba register ke:", `${API_URL}/register`); // Cek di console browser nanti
+
+    // PERBAIKAN DI SINI: Gunakan API_URL, bukan localhost
+    // Perhatikan tanda petik miring (backticks) ` ` bukan ' '
+    const response = await fetch(`${API_URL}/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -111,14 +117,14 @@ const handleSignup = async () => {
 
     if (response.ok) {
       alert('Akun berhasil dibuat! Silakan Login.');
-      router.push('/login'); // Arahkan ke login setelah daftar
+      router.push('/login');
     } else {
       alert(data.error || 'Registrasi gagal');
     }
 
   } catch (error) {
     console.error(error);
-    alert('Gagal koneksi ke server');
+    alert('Gagal koneksi ke server. Pastikan Backend jalan.');
   }
 }
 </script>
