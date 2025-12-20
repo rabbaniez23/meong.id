@@ -9,7 +9,25 @@ const bcrypt = require('bcrypt');
 const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 const { GoogleGenerativeAI } = require("@google/generative-ai");
+const cors = require('cors');
+dotenv.config();
+const app = express();
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://meong-id.vercel.app", // GANTI INI dengan link frontend Vercel kamu yang asli
+  "https://meong-he9d0tftu-monecruzzs-projects.vercel.app" // Link preview (opsional)
+];
 
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.indexOf(origin) === -1) {
+      return callback(new Error('CORS tidak mengizinkan akses dari alamat ini'), false);
+    }
+    return callback(null, true);
+  },
+  credentials: true
+}));
 // --- KONFIGURASI AI (GEMINI) ---
 // Cek apakah API Key ada. Jika tidak, beri peringatan di terminal
 if (!process.env.GEMINI_API_KEY) {
