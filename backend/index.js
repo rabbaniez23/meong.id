@@ -828,22 +828,21 @@ fastify.get('/products/:id', async (req, reply) => {
 });
 
 // --- JALANKAN SERVER ---
-// Export handler untuk Vercel Serverless
+// ... kode routing kamu di atas ...
+
+// Export aplikasi (PENTING BUAT VERCEL)
 module.exports = async (req, res) => {
   await fastify.ready();
   fastify.server.emit('request', req, res);
 };
 
-// Cek apakah file dijalankan langsung (node backend/index.js) atau diimport
+// Hanya jalankan listen jika di laptop (BUKAN di Vercel)
 if (require.main === module) {
-  const start = async () => {
-    try {
-      await fastify.listen({ port: 3000, host: '0.0.0.0' });
-      console.log('Server running at http://localhost:3000');
-    } catch (err) {
-      fastify.log.error(err);
+  fastify.listen({ port: 3000, host: '0.0.0.0' }, (err) => {
+    if (err) {
+      console.error(err);
       process.exit(1);
     }
-  };
-  start();
+    console.log('Server running at http://localhost:3000');
+  });
 }

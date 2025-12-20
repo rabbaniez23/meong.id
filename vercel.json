@@ -5,7 +5,6 @@
       "destination": "/api/index.js"
     }
   ],
-  "buildCommand": "cd backend && npm install && npx prisma generate && cd .. && npm run build",
-  "installCommand": "npm install && cd backend && npm install",
+  "buildCommand": "cd backend && npx prisma generate && cd .. && vite build",
   "framework": "vite"
 }
